@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Beatles – Interactive Music Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wall-cream: #F6EEDB;
+            --wall-stripe: #EFE3C8;
+            --wood-dark: #4A3222;
+            --wood-warm: #7B5237;
+            --curtain-olive: #6F826A;
+            --pastel-pink: #F4A6A6;
+            --pastel-mint: #A8D5BA;
+            --pastel-gold: #F3C677;
+            --vintage-cream: #FFFDF7;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background-color: #2B211A;
+            color: var(--wood-dark);
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, .retro-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Escenario Principal (Habitación Vintage) */
+        #music-room {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--wall-cream),
+                var(--wall-cream) 48px,
+                var(--wall-stripe) 48px,
+                var(--wall-stripe) 52px
+            );
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: inset 0 -20px 40px rgba(74, 50, 34, 0.15);
+        }
+
+        /* Iluminación psicodélica sutil según el tema */
+        #psychedelic-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 224, 150, 0.15), rgba(244, 166, 166, 0.1) 60%, rgba(74, 50, 34, 0.25));
+            transition: background 1.2s ease;
+            z-index: 1;
+        }
+
+        /* Suelo de madera */
+        .wooden-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 26%;
+            background: linear-gradient(180deg, #9C6B49 0%, #7B5237 35%, #5C3B26 100%);
+            border-top: 5px solid var(--wood-dark);
+            z-index: 2;
+        }
+
+        /* Alfombra circular vintage */
+        .vintage-rug {
+            position: absolute;
+            bottom: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 82%;
+            max-width: 780px;
+            height: 19%;
+            background: radial-gradient(ellipse at center, #E68A6E 0%, #E68A6E 55%, #F3C677 56%, #F3C677 72%, #6F826A 73%, #6F826A 100%);
+            border-radius: 50%;
+            border: 3px solid var(--wood-dark);
+            opacity: 0.9;
+            z-index: 3;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+        }
+
+        /* Contenedor SVG Responsivo del Escenario */
+        #stage-svg {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            overflow: visible;
+        }
+
+        /* Animaciones de los personajes y elementos */
+        @keyframes bobSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        @keyframes bobEnergetic {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            25% { transform: translateY(-10px) scaleY(1.03); }
+            50% { transform: translateY(0px) scaleY(0.97); }
+            75% { transform: translateY(-8px) scaleY(1.02); }
+        }
+        @keyframes bobGroovy {
+            0%, 100% { transform: translateX(0px) rotate(-2deg); }
+            50% { transform: translateX(6px) rotate(2deg); }
+        }
+        @keyframes headNod {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(4deg); }
+        }
+        @keyframes strumHand {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(7px) rotate(12deg); }
+        }
+        @keyframes drumStickLeft {
+            0%, 100% { transform: rotate(-18deg); }
+            50% { transform: rotate(18deg); }
+        }
+        @keyframes drumStickRight {
+            0%, 100% { transform: rotate(18deg); }
+            50% { transform: rotate(-18deg); }
+        }
+        @keyframes bassDrumPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        @keyframes vinylSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes floatNote {
+            0% { transform: translateY(0) scale(0.7) rotate(-10deg); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translateY(-75px) scale(1.2) rotate(15deg); opacity: 0; }
+        }
+        @keyframes reactJump {
+            0% { transform: scale(1) translateY(0); }
+            30% { transform: scale(1.12, 0.9) translateY(4px); }
+            60% { transform: scale(0.95, 1.1) translateY(-18px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .beatle-group {
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            transition: filter 0.2s;
+        }
+        .beatle-group:hover {
+            filter: drop-shadow(0 0 8px rgba(243, 198, 119, 0.85));
+        }
+
+        .interactive-prop {
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .interactive-prop:hover {
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+        }
+
+        /* Clases dinámicas de ritmo */
+        .anim-idle { animation: bobSlow 2.6s ease-in-out infinite; }
+        .anim-rock { animation: bobEnergetic var(--beat-dur, 0.9s) ease-in-out infinite; }
+        .anim-groovy { animation: bobGroovy var(--beat-dur, 1.4s) ease-in-out infinite; }
+        .anim-ballad { animation: bobSlow var(--beat-dur, 2.2s) ease-in-out infinite; }
+
+        .head-anim {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: headNod var(--beat-dur, 1.1s) ease-in-out infinite;
+        }
+
+        .strum-anim {
+            transform-box: fill-box;
+            transform-origin: left center;
+            animation: strumHand calc(var(--beat-dur, 1s) * 0.5) ease-in-out infinite;
+        }
+
+        .stick-l {
+            transform-box: fill-box;
+            transform-origin: bottom right;
+            animation: drumStickLeft calc(var(--beat-dur, 0.9s) * 0.5) ease-in-out infinite;
+        }
+        .stick-r {
+            transform-box: fill-box;
+            transform-origin: bottom left;
+            animation: drumStickRight calc(var(--beat-dur, 0.9s) * 0.5) ease-in-out infinite;
+        }
+        .drum-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: bassDrumPulse calc(var(--beat-dur, 0.9s) * 0.5) ease-in-out infinite;
+        }
+
+        .spinning-vinyl {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: vinylSpin 4s linear infinite;
+        }
+
+        .react-pop {
+            animation: reactJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+
+        /* Globos de diálogo estilo referencia */
+        .speech-bubble {
+            position: absolute;
+            background: rgba(255, 253, 247, 0.95);
+            border: 3px solid var(--wood-dark);
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--wood-dark);
+            box-shadow: 0 4px 10px rgba(74, 50, 34, 0.18);
+            pointer-events: none;
+            z-index: 25;
+            transform: translate(-50%, -100%);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 9px 8px 0;
+            border-style: solid;
+            border-color: var(--wood-dark) transparent transparent;
+        }
+
+        /* Notas musicales flotantes */
+        .floating-note {
+            position: absolute;
+            font-size: 1.4rem;
+            pointer-events: none;
+            z-index: 20;
+            animation: floatNote 2.2s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        /* Reproductor Vintage Inferior */
+        #vintage-player {
+            background: linear-gradient(180deg, #FBF4E4 0%, #EFE2C6 100%);
+            border-top: 4px solid var(--wood-dark);
+            z-index: 30;
+            box-shadow: 0 -6px 20px rgba(43, 33, 26, 0.25);
+        }
+
+        .vintage-btn {
+            background-color: var(--vintage-cream);
+            border: 2.5px solid var(--wood-dark);
+            box-shadow: 0 3px 0 var(--wood-dark);
+            transition: all 0.12s ease;
+        }
+        .vintage-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--wood-dark);
+        }
+
+        /* Barra de progreso personalizada */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #D9C8A9;
+            border: 2px solid var(--wood-dark);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #E68A6E;
+            border: 2.5px solid var(--wood-dark);
+            margin-top: -7px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Modal / Tarjeta de Vinilo */
+        .vintage-modal {
+            background: #FFFDF7;
+            border: 3.5px solid var(--wood-dark);
+            box-shadow: 0 10px 28px rgba(43, 33, 26, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ESCENARIO MUSICAL INTERACTIVO -->
+    <main id="music-room">
+        <div id="psychedelic-overlay"></div>
+
+        <!-- Barra Superior Flotante (Título y Botón de Lista / Subir Audio) -->
+        <header class="relative z-20 flex items-center justify-between px-3 py-2 sm:px-6 sm:py-3 pointer-events-none">
+            <div class="pointer-events-auto flex items-center gap-2 bg-[#FFFDF7]/95 border-2 border-[#4A3222] rounded-full px-3.5 py-1.5 shadow-md">
+                <span class="text-lg">🎸</span>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold leading-none text-[#4A3222]">THE BEATLES</h1>
+                    <p class="text-[10px] sm:text-xs font-semibold text-[#7B5237] leading-tight">Interactive Music Room</p>
+                </div>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-2">
+                <!-- Botón para cargar canciones propias -->
+                <label for="custom-audio-input" class="vintage-btn cursor-pointer rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold text-[#4A3222] flex items-center gap-1.5 bg-[#A8D5BA] hover:bg-[#96C9AB]" title="Cargar tus propias canciones MP3/WAV">
+                    <span>🎵</span>
+                    <span class="hidden sm:inline">Añadir Canción</span>
+                    <span class="sm:hidden">+ Audio</span>
+                </label>
+                <input type="file" id="custom-audio-input" accept="audio/*" multiple class="hidden">
+
+                <!-- Botón Lista de Canciones -->
+                <button id="toggle-playlist-btn" class="vintage-btn rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold text-[#4A3222] flex items-center gap-1.5 bg-[#F3C677] hover:bg-[#EBB860]">
+                    <span>💿</span>
+                    <span>Álbumes</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Suelo y Alfombra -->
+        <div class="wooden-floor"></div>
+        <div class="vintage-rug"></div>
+
+        <!-- Contenedor para Globos de Diálogo y Notas Flotantes -->
+        <div id="fx-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+        <!-- ESCENA 2D VECTORIAL (Inspirada en la imagen de referencia) -->
+        <svg id="stage-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax meet">
+            <defs>
+                <!-- Gradientes cálidos -->
+                <linearGradient id="windowSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#D7ECE8"/>
+                    <stop offset="100%" stop-color="#F7E9C8"/>
+                </linearGradient>
+                <linearGradient id="sofaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9A6240"/>
+                    <stop offset="100%" stop-color="#6E4228"/>
+                </linearGradient>
+                <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#222"/>
+                    <stop offset="70%" stop-color="#141414"/>
+                    <stop offset="85%" stop-color="#333"/>
+                    <stop offset="100%" stop-color="#111"/>
+                </radialGradient>
+            </defs>
+
+            <!-- ================= DECORACIÓN DE PARED (Fiel a la referencia) ================= -->
+            
+            <!-- Ventana izquierda con cortinas verde oliva -->
+            <g id="prop-window" class="interactive-prop" data-info="Una tarde soleada en Liverpool, perfecta para componer canciones.">
+                <rect x="65" y="45" width="135" height="175" rx="6" fill="url(#windowSky)" stroke="#4A3222" stroke-width="4"/>
+                <!-- Árboles suaves afuera -->
+                <circle cx="105" cy="175" r="28" fill="#A8C69F"/>
+                <circle cx="155" cy="182" r="24" fill="#8FB386"/>
+                <!-- Marcos de ventana -->
+                <line x1="132" y1="45" x2="132" y2="220" stroke="#4A3222" stroke-width="4"/>
+                <line x1="65" y1="132" x2="200" y2="132" stroke="#4A3222" stroke-width="4"/>
+                <!-- Cortinas -->
+                <path d="M55,40 L92,40 L84,225 L50,225 Z" fill="#6F826A" stroke="#4A3222" stroke-width="3.5"/>
+                <path d="M173,40 L210,40 L215,225 L181,225 Z" fill="#6F826A" stroke="#4A3222" stroke-width="3.5"/>
+                <!-- Barra de cortina -->
+                <line x1="45" y1="40" x2="220" y2="40" stroke="#4A3222" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="45" cy="40" r="5" fill="#F3C677" stroke="#4A3222" stroke-width="2.5"/>
+                <circle cx="220" cy="40" r="5" fill="#F3C677" stroke="#4A3222" stroke-width="2.5"/>
+            </g>
+
+            <!-- Cuadro vintage centro-izquierda -->
+            <g id="prop-frame" class="interactive-prop" data-info="Disco de Oro por 'Please Please Me' (1963) - ¡El inicio de la Beatlemanía!">
+                <rect x="255" y="55" width="76" height="86" rx="6" fill="#FFFDF7" stroke="#4A3222" stroke-width="4"/>
+                <rect x="265" y="65" width="56" height="66" rx="3" fill="#F3C677" stroke="#4A3222" stroke-width="2"/>
+                <circle cx="293" cy="98" r="18" fill="#E68A6E" stroke="#4A3222" stroke-width="2.5"/>
+                <circle cx="293" cy="98" r="5" fill="#FFFDF7" stroke="#4A3222" stroke-width="2"/>
+            </g>
+
+            <!-- Guitarras colgadas en la pared (como en la imagen de referencia) -->
+            <g class="interactive-prop" data-info="Guitarra acústica Gibson J-160E de colección colgada en el estudio.">
+                <line x1="395" y1="15" x2="395" y2="115" stroke="#7B5237" stroke-width="9" stroke-linecap="round"/>
+                <ellipse cx="395" cy="145" rx="28" ry="34" fill="#B84A39" stroke="#4A3222" stroke-width="3.5"/>
+                <circle cx="395" cy="142" r="10" fill="#4A3222"/>
+            </g>
+            <g class="interactive-prop" data-info="Guitarra acústica de 12 cuerdas usada en las sesiones de 'Help!'.">
+                <line x1="635" y1="10" x2="635" y2="110" stroke="#7B5237" stroke-width="9" stroke-linecap="round"/>
+                <ellipse cx="635" cy="140" rx="28" ry="34" fill="#D99B52" stroke="#4A3222" stroke-width="3.5"/>
+                <circle cx="635" cy="138" r="10" fill="#4A3222"/>
+            </g>
+
+            <!-- Discos de Vinilo Interactivos en la Pared -->
+            <g id="vinyl-1" class="interactive-prop vinyl-disc" data-vinyl="0" transform="translate(745, 78)">
+                <circle cx="0" cy="0" r="36" fill="url(#vinylGrad)" stroke="#4A3222" stroke-width="3"/>
+                <circle cx="0" cy="0" r="24" fill="none" stroke="#3A3A3A" stroke-width="1"/>
+                <circle cx="0" cy="0" r="13" fill="#E68A6E" stroke="#4A3222" stroke-width="2"/>
+                <circle cx="0" cy="0" r="3.5" fill="#FFFDF7"/>
+                <text x="0" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#4A3222">Abbey Road</text>
+            </g>
+
+            <g id="vinyl-2" class="interactive-prop vinyl-disc" data-vinyl="1" transform="translate(835, 102)">
+                <circle cx="0" cy="0" r="32" fill="url(#vinylGrad)" stroke="#4A3222" stroke-width="3"/>
+                <circle cx="0" cy="0" r="21" fill="none" stroke="#3A3A3A" stroke-width="1"/>
+                <circle cx="0" cy="0" r="12" fill="#A8D5BA" stroke="#4A3222" stroke-width="2"/>
+                <circle cx="0" cy="0" r="3" fill="#FFFDF7"/>
+                <text x="0" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#4A3222">Sgt. Pepper</text>
+            </g>
+
+            <g id="vinyl-3" class="interactive-prop vinyl-disc" data-vinyl="2" transform="translate(915, 72)">
+                <circle cx="0" cy="0" r="34" fill="url(#vinylGrad)" stroke="#4A3222" stroke-width="3"/>
+                <circle cx="0" cy="0" r="22" fill="none" stroke="#3A3A3A" stroke-width="1"/>
+                <circle cx="0" cy="0" r="12" fill="#F3C677" stroke="#4A3222" stroke-width="2"/>
+                <circle cx="0" cy="0" r="3" fill="#FFFDF7"/>
+                <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#4A3222">Rubber Soul</text>
+            </g>
+
+            <!-- Sofá Vintage Marrón de Fondo -->
+            <g id="vintage-sofa">
+                <rect x="275" y="255" width="450" height="125" rx="28" fill="url(#sofaGrad)" stroke="#4A3222" stroke-width="4"/>
+                <rect x="255" y="295" width="45" height="90" rx="18" fill="#855233" stroke="#4A3222" stroke-width="4"/>
+                <rect x="700" y="295" width="45" height="90" rx="18" fill="#855233" stroke="#4A3222" stroke-width="4"/>
+                <!-- Cojín verde pastel -->
+                <rect x="645" y="275" width="52" height="48" rx="14" transform="rotate(10 670 300)" fill="#6F826A" stroke="#4A3222" stroke-width="3.5"/>
+            </g>
+
+            <!-- Amplificador VOX Vintage (Fiel a la referencia) -->
+            <g id="prop-amp" class="interactive-prop" transform="translate(755, 225)">
+                <rect x="0" y="0" width="96" height="68" rx="10" fill="#3B2B20" stroke="#4A3222" stroke-width="4"/>
+                <rect x="8" y="16" width="80" height="44" rx="5" fill="#8C6239" stroke="#4A3222" stroke-width="2.5"/>
+                <!-- Rejilla rombos -->
+                <path d="M12,20 L84,56 M12,56 L84,20 M48,18 L48,58" stroke="#593B22" stroke-width="2" opacity="0.7"/>
+                <!-- Placa VOX -->
+                <rect x="31" y="4" width="34" height="11" rx="3" fill="#F3C677" stroke="#4A3222" stroke-width="1.5"/>
+                <text x="48" y="12.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4A3222">VOX</text>
+                <!-- Luz piloto -->
+                <circle id="amp-led" cx="82" cy="9" r="3.5" fill="#FF5E5E"/>
+            </g>
+
+            <!-- Parlante Vintage Izquierdo -->
+            <g id="prop-speaker" class="interactive-prop" transform="translate(135, 315)">
+                <rect x="0" y="0" width="72" height="98" rx="10" fill="#5C3B26" stroke="#4A3222" stroke-width="4"/>
+                <circle cx="36" cy="34" r="16" fill="#2E221B" stroke="#F3C677" stroke-width="2.5"/>
+                <circle cx="36" cy="34" r="6" fill="#7B5237"/>
+                <circle cx="36" cy="72" r="20" fill="#2E221B" stroke="#F3C677" stroke-width="2.5"/>
+                <circle cx="36" cy="72" r="8" fill="#7B5237"/>
+            </g>
+
+            <!-- Guitarra Acústica en Soporte Derecha (Fiel a la referencia) -->
+            <g id="prop-stand-guitar" class="interactive-prop" transform="translate(885, 235)">
+                <!-- Soporte -->
+                <path d="M22,165 L45,120 L68,165" fill="none" stroke="#4A3222" stroke-width="4" stroke-linecap="round"/>
+                <!-- Mástil -->
+                <rect x="39" y="0" width="12" height="95" rx="3" fill="#6E4228" stroke="#4A3222" stroke-width="3"/>
+                <rect x="36" y="-8" width="18" height="18" rx="4" fill="#4A3222"/>
+                <!-- Cuerpo -->
+                <ellipse cx="45" cy="112" rx="32" ry="38" fill="#E3B36B" stroke="#4A3222" stroke-width="3.5"/>
+                <ellipse cx="45" cy="88" rx="23" ry="24" fill="#E3B36B" stroke="#4A3222" stroke-width="3.5"/>
+                <circle cx="45" cy="98" r="11" fill="#4A3222"/>
+            </g>
+
+            <!-- Atril con Partitura (Fiel a la referencia) -->
+            <g class="interactive-prop" data-info="Partitura original escrita a mano por Lennon & McCartney." transform="translate(278, 225)">
+                <line x1="25" y1="32" x2="25" y2="115" stroke="#4A3222" stroke-width="4"/>
+                <path d="M10,115 L25,95 L40,115" fill="none" stroke="#4A3222" stroke-width="4" stroke-linecap="round"/>
+                <rect x="0" y="0" width="50" height="34" rx="4" fill="#FFFDF7" stroke="#4A3222" stroke-width="3"/>
+                <line x1="25" y1="0" x2="25" y2="34" stroke="#4A3222" stroke-width="2"/>
+                <!-- Notas musicales dibujadas -->
+                <circle cx="12" cy="14" r="3" fill="#4A3222"/>
+                <line x1="15" y1="14" x2="15" y2="6" stroke="#4A3222" stroke-width="2"/>
+                <circle cx="36" cy="20" r="3" fill="#4A3222"/>
+                <line x1="39" y1="20" x2="39" y2="11" stroke="#4A3222" stroke-width="2"/>
+            </g>
+
+            <!-- ================= LOS 4 BEATLES (CHIBI 2D ANIMADOS) ================= -->
+
+            <!-- 1. RINGO STARR (Atrás Centro-Izquierda con su Batería "BEATLES") -->
+            <g id="beatle-ringo" class="beatle-group anim-rock" data-member="ringo" transform="translate(365, 225)">
+                <!-- Cuerpo y traje negro -->
+                <rect x="28" y="88" width="54" height="52" rx="18" fill="#2A272A" stroke="#4A3222" stroke-width="3.5"/>
+                <!-- Camisa blanca y corbata -->
+                <polygon points="48,88 62,88 55,112" fill="#FFFDF7"/>
+                <line x1="55" y1="92" x2="55" y2="114" stroke="#2A272A" stroke-width="4"/>
+
+                <!-- Cabeza Chibi de Ringo -->
+                <g class="head-anim">
+                    <circle cx="55" cy="54" r="38" fill="#FDE2D2" stroke="#4A3222" stroke-width="3.5"/>
+                    <!-- Mejillas sonrojadas -->
+                    <ellipse cx="34" cy="62" rx="6" ry="3.5" fill="#F4A6A6" opacity="0.75"/>
+                    <ellipse cx="76" cy="62" rx="6" ry="3.5" fill="#F4A6A6" opacity="0.75"/>
+                    <!-- Ojos expresivos -->
+                    <circle cx="42" cy="54" r="5" fill="#4A3222"/>
+                    <circle cx="40.5" cy="52.5" r="1.8" fill="#FFF"/>
+                    <circle cx="68" cy="54" r="5" fill="#4A3222"/>
+                    <circle cx="66.5" cy="52.5" r="1.8" fill="#FFF"/>
+                    <!-- Nariz simpática característica -->
+                    <path d="M53,56 Q58,62 52,64" fill="none" stroke="#C98A70" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Sonrisa alegre -->
+                    <path d="M46,70 Q55,79 64,70" fill="none" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Cabello Mop-Top -->
+                    <path d="M16,52 C15,20 35,10 55,10 C75,10 95,20 94,52 C88,36 74,34 55,35 C36,34 22,36 16,52 Z" fill="#3B271C" stroke="#4A3222" stroke-width="3.5"/>
+                </g>
+
+                <!-- Baquetas animadas -->
+                <g class="stick-l">
+                    <line x1="25" y1="105" x2="5" y2="75" stroke="#E3B36B" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="5" cy="75" r="3.5" fill="#FFFDF7" stroke="#4A3222" stroke-width="1.5"/>
+                </g>
+                <g class="stick-r">
+                    <line x1="85" y1="105" x2="105" y2="75" stroke="#E3B36B" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="105" cy="75" r="3.5" fill="#FFFDF7" stroke="#4A3222" stroke-width="1.5"/>
+                </g>
+
+                <!-- Batería Ludwig con logo BEATLES (Como en la imagen adjunta) -->
+                <g id="prop-drums" transform="translate(-15, 108)">
+                    <!-- Platillos -->
+                    <line x1="12" y1="35" x2="12" y2="-28" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="12" cy="-28" rx="24" ry="5" fill="#F3C677" stroke="#4A3222" stroke-width="2.5"/>
+                    <line x1="128" y1="35" x2="128" y2="-22" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="128" cy="-22" rx="22" ry="5" fill="#F3C677" stroke="#4A3222" stroke-width="2.5"/>
+                    <!-- Redoblante / Tom -->
+                    <rect x="18" y="8" width="38" height="24" rx="5" fill="#D9D9D9" stroke="#4A3222" stroke-width="3"/>
+                    <!-- Bombo Principal -->
+                    <g class="drum-pulse">
+                        <circle cx="72" cy="48" r="42" fill="#FFFDF7" stroke="#4A3222" stroke-width="4.5"/>
+                        <circle cx="72" cy="48" r="35" fill="none" stroke="#D9C8A9" stroke-width="2"/>
+                        <text x="72" y="52" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13.5" font-weight="700" fill="#2A272A" letter-spacing="0.5">BEATLES</text>
+                    </g>
+                </g>
+            </g>
+
+            <!-- 2. JOHN LENNON (Izquierda - Guitarra Rickenbacker y gafas redondas opcionales/icónicas) -->
+            <g id="beatle-john" class="beatle-group anim-groovy" data-member="john" transform="translate(185, 275)">
+                <!-- Piernas -->
+                <rect x="44" y="148" width="14" height="36" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <rect x="66" y="148" width="14" height="36" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <!-- Botines Beatle -->
+                <ellipse cx="48" cy="185" rx="11" ry="6" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+                <ellipse cx="76" cy="185" rx="11" ry="6" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+
+                <!-- Torso Traje -->
+                <rect x="34" y="96" width="56" height="60" rx="18" fill="#2A272A" stroke="#4A3222" stroke-width="3.5"/>
+                <polygon points="54,96 70,96 62,124" fill="#FFFDF7"/>
+                <line x1="62" y1="100" x2="62" y2="126" stroke="#2A272A" stroke-width="4"/>
+
+                <!-- Cabeza Chibi de John -->
+                <g class="head-anim">
+                    <circle cx="62" cy="56" r="42" fill="#FDE2D2" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="38" cy="65" rx="7" ry="4" fill="#F4A6A6" opacity="0.75"/>
+                    <ellipse cx="86" cy="65" rx="7" ry="4" fill="#F4A6A6" opacity="0.75"/>
+                    <!-- Ojos -->
+                    <circle cx="48" cy="56" r="5.5" fill="#4A3222"/>
+                    <circle cx="46.5" cy="54" r="2" fill="#FFF"/>
+                    <circle cx="76" cy="56" r="5.5" fill="#4A3222"/>
+                    <circle cx="74.5" cy="54" r="2" fill="#FFF"/>
+                    <!-- Gafas redondas sutiles estilo John -->
+                    <circle cx="48" cy="56" r="10.5" fill="none" stroke="#7B5237" stroke-width="2"/>
+                    <circle cx="76" cy="56" r="10.5" fill="none" stroke="#7B5237" stroke-width="2"/>
+                    <line x1="58.5" y1="56" x2="65.5" y2="56" stroke="#7B5237" stroke-width="2"/>
+                    <!-- Boca cantando -->
+                    <ellipse cx="62" cy="74" rx="6" ry="4.5" fill="#D96B6B" stroke="#4A3222" stroke-width="2.5"/>
+                    <!-- Cabello castaño cálido -->
+                    <path d="M19,54 C18,18 40,8 62,8 C84,8 106,18 105,54 C97,36 82,34 62,36 C42,34 27,36 19,54 Z" fill="#593724" stroke="#4A3222" stroke-width="3.5"/>
+                </g>
+
+                <!-- Guitarra Rickenbacker Negra -->
+                <g id="inst-john" class="interactive-prop" transform="translate(15, 112) rotate(-14)">
+                    <rect x="52" y="10" width="68" height="10" rx="3" fill="#4A3222"/>
+                    <ellipse cx="35" cy="16" rx="28" ry="21" fill="#262426" stroke="#4A3222" stroke-width="3.5"/>
+                    <path d="M26,4 Q42,4 45,16 Q42,28 26,28 Z" fill="#FFFDF7" stroke="#4A3222" stroke-width="2"/>
+                    <circle cx="122" cy="15" r="7" fill="#E3B36B" stroke="#4A3222" stroke-width="2.5"/>
+                </g>
+
+                <!-- Mano rasgueando -->
+                <circle cx="54" cy="128" r="8" fill="#FDE2D2" stroke="#4A3222" stroke-width="3" class="strum-anim"/>
+            </g>
+
+            <!-- 3. PAUL McCARTNEY (Centro-Derecha - Protagonista estilo referencia con Bajo Höfner Violín) -->
+            <g id="beatle-paul" class="beatle-group anim-rock" data-member="paul" transform="translate(495, 265)">
+                <!-- Piernas -->
+                <rect x="48" y="156" width="15" height="38" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <rect x="72" y="156" width="15" height="38" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <ellipse cx="52" cy="195" rx="12" ry="6.5" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+                <ellipse cx="83" cy="195" rx="12" ry="6.5" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+
+                <!-- Torso Traje -->
+                <rect x="36" y="102" width="62" height="64" rx="20" fill="#2A272A" stroke="#4A3222" stroke-width="3.5"/>
+                <polygon points="58,102 76,102 67,132" fill="#FFFDF7"/>
+                <line x1="67" y1="106" x2="67" y2="134" stroke="#2A272A" stroke-width="4.5"/>
+
+                <!-- Cabeza Chibi de Paul (Fiel a la expresión adorable de la foto) -->
+                <g class="head-anim">
+                    <circle cx="67" cy="58" r="46" fill="#FDE2D2" stroke="#4A3222" stroke-width="3.5"/>
+                    <!-- Mejillas sonrojadas -->
+                    <ellipse cx="40" cy="68" rx="8" ry="4.5" fill="#F4A6A6" opacity="0.85"/>
+                    <ellipse cx="94" cy="68" rx="8" ry="4.5" fill="#F4A6A6" opacity="0.85"/>
+                    <!-- Ojos grandes expresivos estilo referencia -->
+                    <circle cx="51" cy="58" r="6.5" fill="#4A3222"/>
+                    <circle cx="49" cy="55.5" r="2.3" fill="#FFF"/>
+                    <circle cx="83" cy="58" r="6.5" fill="#4A3222"/>
+                    <circle cx="81" cy="55.5" r="2.3" fill="#FFF"/>
+                    <!-- Cejas expresivas -->
+                    <path d="M43,47 Q51,44 58,48" fill="none" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M76,48 Q83,44 91,47" fill="none" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Boca abierta cantando "Ooh!" como en la referencia -->
+                    <ellipse cx="67" cy="76" rx="6.5" ry="7.5" fill="#D96B6B" stroke="#4A3222" stroke-width="2.8"/>
+                    <!-- Cabello Mop-Top oscuro -->
+                    <path d="M20,56 C19,16 42,6 67,6 C92,6 115,16 114,56 C105,36 88,34 67,36 C46,34 29,36 20,56 Z" fill="#362218" stroke="#4A3222" stroke-width="3.5"/>
+                </g>
+
+                <!-- Bajo Höfner Violín de Paul (Zurdo, apuntando a la izquierda como buen Paul!) -->
+                <g id="inst-paul" class="interactive-prop" transform="translate(8, 118) rotate(12)">
+                    <!-- Mástil hacia la izquierda -->
+                    <rect x="-25" y="12" width="75" height="9" rx="3" fill="#5C3B26" stroke="#4A3222" stroke-width="2.5"/>
+                    <rect x="-38" y="10" width="15" height="13" rx="4" fill="#362218" stroke="#4A3222" stroke-width="2.5"/>
+                    <!-- Cuerpo en forma de violín -->
+                    <ellipse cx="68" cy="17" rx="26" ry="19" fill="#9E562A" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="17" rx="18" ry="14" fill="#9E562A" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="56" cy="17" rx="12" ry="11" fill="#C97B42"/>
+                    <path d="M48,7 L66,9 L64,24 L48,25 Z" fill="#FFFDF7" stroke="#4A3222" stroke-width="1.8"/>
+                </g>
+
+                <!-- Mano izquierda tocando el bajo -->
+                <circle cx="72" cy="136" r="8.5" fill="#FDE2D2" stroke="#4A3222" stroke-width="3" class="strum-anim"/>
+            </g>
+
+            <!-- 4. GEORGE HARRISON (Derecha - Guitarra Gretsch Country Gentleman) -->
+            <g id="beatle-george" class="beatle-group anim-groovy" data-member="george" transform="translate(690, 282)">
+                <!-- Piernas -->
+                <rect x="42" y="144" width="14" height="36" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <rect x="64" y="144" width="14" height="36" rx="6" fill="#2A272A" stroke="#4A3222" stroke-width="3"/>
+                <ellipse cx="46" cy="181" rx="11" ry="6" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+                <ellipse cx="74" cy="181" rx="11" ry="6" fill="#1A181A" stroke="#4A3222" stroke-width="2.5"/>
+
+                <!-- Torso Traje -->
+                <rect x="32" y="92" width="56" height="58" rx="18" fill="#2A272A" stroke="#4A3222" stroke-width="3.5"/>
+                <polygon points="52,92 68,92 60,120" fill="#FFFDF7"/>
+                <line x1="60" y1="96" x2="60" y2="122" stroke="#2A272A" stroke-width="4"/>
+
+                <!-- Cabeza Chibi de George -->
+                <g class="head-anim">
+                    <circle cx="60" cy="54" r="41" fill="#FDE2D2" stroke="#4A3222" stroke-width="3.5"/>
+                    <ellipse cx="37" cy="63" rx="6.5" ry="3.8" fill="#F4A6A6" opacity="0.75"/>
+                    <ellipse cx="83" cy="63" rx="6.5" ry="3.8" fill="#F4A6A6" opacity="0.75"/>
+                    <!-- Ojos concentrados y dulces -->
+                    <circle cx="47" cy="54" r="5.2" fill="#4A3222"/>
+                    <circle cx="45.5" cy="52.5" r="1.9" fill="#FFF"/>
+                    <circle cx="73" cy="54" r="5.2" fill="#4A3222"/>
+                    <circle cx="71.5" cy="52.5" r="1.9" fill="#FFF"/>
+                    <!-- Cejas marcadas de George -->
+                    <path d="M39,45 L54,47" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M66,47 L81,45" stroke="#4A3222" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Sonrisa tranquila -->
+                    <path d="M51,70 Q60,76 69,70" fill="none" stroke="#4A3222" stroke-width="2.8" stroke-linecap="round"/>
+                    <!-- Cabello Mop-Top -->
+                    <path d="M18,52 C17,17 38,7 60,7 C82,7 103,17 102,52 C94,35 80,33 60,35 C40,33 26,35 18,52 Z" fill="#42291B" stroke="#4A3222" stroke-width="3.5"/>
+                </g>
+
+                <!-- Guitarra Gretsch Marrón Caoba -->
+                <g id="inst-george" class="interactive-prop" transform="translate(14, 110) rotate(-15)">
+                    <rect x="50" y="10" width="66" height="9.5" rx="3" fill="#5C3B26"/>
+                    <ellipse cx="34" cy="15" rx="28" ry="21" fill="#8C3B2B" stroke="#4A3222" stroke-width="3.5"/>
+                    <rect x="26" y="7" width="18" height="16" rx="3" fill="#D9D9D9" stroke="#4A3222" stroke-width="2"/>
+                    <circle cx="118" cy="14.5" r="7" fill="#F3C677" stroke="#4A3222" stroke-width="2.5"/>
+                </g>
+
+                <!-- Mano tocando -->
+                <circle cx="52" cy="126" r="8" fill="#FDE2D2" stroke="#4A3222" stroke-width="3" class="strum-anim"/>
+            </g>
+        </svg>
+
+        <!-- MODAL DE INFORMACIÓN MUSICAL (Vinilos / Curiosidades) -->
+        <div id="info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+            <div class="vintage-modal rounded-3xl max-w-sm w-full p-5 text-center relative animate-[reactJump_0.35s_ease]">
+                <button id="close-modal-btn" class="vintage-btn absolute -top-3 -right-3 w-9 h-9 rounded-full font-bold text-[#4A3222] bg-[#F4A6A6] flex items-center justify-center">✕</button>
+                <div id="modal-icon" class="w-16 h-16 mx-auto mb-3 rounded-full bg-[#F3C677] border-3 border-[#4A3222] flex items-center justify-center text-3xl shadow-inner">💿</div>
+                <h3 id="modal-title" class="text-xl font-bold text-[#4A3222] mb-1">Abbey Road (1969)</h3>
+                <p id="modal-subtitle" class="text-xs font-bold uppercase tracking-wider text-[#7B5237] mb-3">Dato Histórico del Estudio</p>
+                <p id="modal-desc" class="text-sm text-[#4A3222] leading-relaxed mb-4">Grabado en los estudios EMI de Londres. Incluye clásicos inmortales como "Come Together" y "Here Comes the Sun".</p>
+                <button id="modal-play-btn" class="vintage-btn w-full py-2.5 rounded-full font-bold text-sm bg-[#A8D5BA] text-[#4A3222] hover:bg-[#96C9AB]">
+                    ▶ Escuchar estilo de este álbum
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DESPLEGABLE DE LISTA DE CANCIONES -->
+        <div id="playlist-drawer" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-3 sm:p-6 bg-black/35">
+            <div class="vintage-modal rounded-3xl w-full max-w-md max-h-[75vh] flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-3.5 bg-[#F3C677] border-b-3 border-[#4A3222]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🎶</span>
+                        <h3 class="font-bold text-lg text-[#4A3222]">Repertorio de la Banda</h3>
+                    </div>
+                    <button id="close-playlist-btn" class="vintage-btn w-8 h-8 rounded-full font-bold text-sm bg-[#FFFDF7]">✕</button>
+                </div>
+                <div id="song-list-container" class="p-3 overflow-y-auto space-y-2 flex-1 bg-[#FFFDF7]">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+                <div class="p-3 bg-[#F6EEDB] border-t-2 border-[#4A3222] text-center">
+                    <label for="custom-audio-input" class="vintage-btn inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-[#A8D5BA] cursor-pointer">
+                        <span>📂</span> Cargar archivos de audio propios (MP3, WAV, OGG)
+                    </label>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- REPRODUCTOR MUSICAL VINTAGE INFERIOR -->
+    <footer id="vintage-player" class="px-3 py-2.5 sm:px-6 sm:py-3.5">
+        <div class="max-w-4xl mx-auto flex flex-col gap-2">
+            
+            <!-- Fila Superior: Info de Canción y Barra de Progreso -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4">
+                <!-- Disco giratorio + Título -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="player-disc" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#222] border-2 border-[#4A3222] flex items-center justify-center shrink-0 shadow">
+                        <div class="w-3.5 h-3.5 rounded-full bg-[#E68A6E] border border-[#FFFDF7]"></div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h2 id="current-song-title" class="text-sm sm:text-base font-bold text-[#4A3222] truncate">Twist & Shout (60s Rock)</h2>
+                            <span id="current-song-vibe" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3C677] border border-[#4A3222] text-[#4A3222] shrink-0">Energético</span>
+                        </div>
+                        <p id="current-song-artist" class="text-xs font-semibold text-[#7B5237] truncate">The Beatles • Ritmo 125 BPM</p>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso y Tiempos -->
+                <div class="flex items-center gap-2.5 flex-1 max-w-md w-full">
+                    <span id="time-current" class="text-xs font-bold text-[#4A3222] w-9 text-right tabular-nums">0:00</span>
+                    <input type="range" id="progress-bar" min="0" max="100" value="0" class="flex-1">
+                    <span id="time-total" class="text-xs font-bold text-[#7B5237] w-9 tabular-nums">1:45</span>
+                </div>
+            </div>
+
+            <!-- Fila Inferior: Controles Principales -->
+            <div class="flex items-center justify-between sm:justify-center gap-3 pt-0.5">
+                <!-- Botón Interacción Rápida ("¡Yeah, Yeah!") -->
+                <button id="cheer-btn" class="vintage-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[#F4A6A6] text-[#4A3222] flex items-center gap-1" title="Animar a la banda">
+                    <span>💖</span>
+                    <span class="hidden xs:inline">¡Yeah!</span>
+                </button>
+
+                <!-- Controles de Reproducción -->
+                <div class="flex items-center gap-2.5 sm:gap-4">
+                    <button id="prev-btn" class="vintage-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-[#4A3222] bg-[#FFFDF7]" title="Canción anterior">
+                        ⏮
+                    </button>
+
+                    <button id="play-pause-btn" class="vintage-btn px-6 h-11 sm:h-12 rounded-full flex items-center justify-center gap-2 text-base font-bold text-[#4A3222] bg-[#A8D5BA] hover:bg-[#96C9AB]" title="Reproducir / Pausar">
+                        <span id="play-icon" class="text-lg">▶</span>
+                        <span id="play-text" class="text-sm">Tocar</span>
+                    </button>
+
+                    <button id="next-btn" class="vintage-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-[#4A3222] bg-[#FFFDF7]" title="Siguiente canción">
+                        ⏭
+                    </button>
+                </div>
+
+                <!-- Control de Volumen / Silencio -->
+                <button id="mute-btn" class="vintage-btn rounded-full px-3 py-1.5 text-xs font-bold bg-[#FFFDF7] text-[#4A3222] flex items-center gap-1" title="Activar/Silenciar sonido">
+                    <span id="mute-icon">🔊</span>
+                    <span class="hidden sm:inline">Sonido</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * THE BEATLES - INTERACTIVE MUSIC ROOM
+         * Motor de audio Web Audio API (sintetizador estilo años 60) + Soporte para archivos locales
+         * Sistema de animación dinámica sincronizada al BPM y estilo de cada canción.
+         */
+
+        // ==========================================
+        // 1. CATÁLOGO DE CANCIONES Y DISCOS VINILO
+        // ==========================================
+        const songs = [
+            {
+                id: 'track-1',
+                title: 'Liverpool Beat (60s Rock)',
+                artist: 'The Beatles • Cavern Club Session',
+                bpm: 132,
+                duration: 96, // segundos
+                vibe: 'Energético',
+                animClass: 'anim-rock',
+                bgOverlay: 'radial-gradient(circle at 50% 40%, rgba(255, 214, 130, 0.22), rgba(244, 166, 166, 0.14) 65%, rgba(74, 50, 34, 0.25))',
+                chords: [
+                    [261.63, 329.63, 392.00], // C
+                    [349.23, 440.00, 523.25], // F
+                    [392.00, 493.88, 587.33], // G
+                    [349.23, 440.00, 523.25]  // F
+                ],
+                bassLine: [130.81, 164.81, 174.61, 220.00, 196.00, 246.94, 174.61, 146.83],
+                type: 'synth'
+            },
+            {
+                id: 'track-2',
+                title: 'Strawberry Sunsets (Psychedelic)',
+                artist: 'The Beatles • Magical Studio',
+                bpm: 96,
+                duration: 112,
+                vibe: 'Psicodélico',
+                animClass: 'anim-groovy',
+                bgOverlay: 'radial-gradient(circle at 50% 40%, rgba(168, 213, 186, 0.26), rgba(243, 198, 119, 0.2) 60%, rgba(92, 59, 38, 0.28))',
+                chords: [
+                    [293.66, 369.99, 440.00], // D
+                    [246.94, 293.66, 369.99], // Bm
+                    [196.00, 246.94, 293.66], // G
+                    [220.00, 277.18, 329.63]  // A
+                ],
+                bassLine: [146.83, 146.83, 123.47, 123.47, 98.00, 110.00, 110.00, 138.59],
+                type: 'synth'
+            },
+            {
+                id: 'track-3',
+                title: 'Yesterday Memories (Ballad)',
+                artist: 'The Beatles • Acoustic Room',
+                bpm: 76,
+                duration: 105,
+                vibe: 'Melódico',
+                animClass: 'anim-ballad',
+                bgOverlay: 'radial-gradient(circle at 50% 40%, rgba(244, 166, 166, 0.24), rgba(255, 245, 220, 0.15) 60%, rgba(74, 50, 34, 0.25))',
+                chords: [
+                    [349.23, 440.00, 523.25], // F
+                    [329.63, 392.00, 493.88], // Em
+                    [220.00, 261.63, 329.63], // Am
+                    [293.66, 349.23, 440.00]  // Dm
+                ],
+                bassLine: [174.61, 174.61, 164.81, 164.81, 110.00, 130.81, 146.83, 130.81],
+                type: 'synth'
+            },
+            {
+                id: 'track-4',
+                title: 'Penny Lane Parade (Upbeat)',
+                artist: 'The Beatles • Brass & Bass',
+                bpm: 118,
+                duration: 98,
+                vibe: 'Alegre',
+                animClass: 'anim-rock',
+                bgOverlay: 'radial-gradient(circle at 50% 40%, rgba(243, 198, 119, 0.28), rgba(168, 213, 186, 0.18) 60%, rgba(74, 50, 34, 0.24))',
+                chords: [
+                    [246.94, 311.13, 369.99], // B
+                    [207.65, 246.94, 311.13], // G#m
+                    [164.81, 207.65, 246.94], // E
+                    [185.00, 233.08, 277.18]  // F#
+                ],
+                bassLine: [123.47, 155.56, 103.83, 123.47, 82.41, 103.83, 92.50, 116.54],
+                type: 'synth'
+            }
+        ];
+
+        const vinylRecords = [
+            {
+                title: 'Abbey Road (1969)',
+                subtitle: 'Undécimo álbum de estudio',
+                desc: 'Famoso por su icónica portada cruzando la calle frente a los estudios EMI. Destaca por las armonías vocales y el bajo melódico de Paul.',
+                songIndex: 1
+            },
+            {
+                title: "Sgt. Pepper's Lonely Hearts Club Band (1967)",
+                subtitle: 'Obra maestra psicodélica',
+                desc: 'Revolucionó la música moderna con colores vibrantes, arreglos orquestales y experimentación sonora sin límites.',
+                songIndex: 3
+            },
+            {
+                title: 'Rubber Soul (1965)',
+                subtitle: 'Folk-Rock y evolución creativa',
+                desc: 'Marcó la transición hacia letras más introspectivas y nuevos instrumentos como el sitar de George Harrison.',
+                songIndex: 2
+            }
+        ];
+
+        const memberPhrases = {
+            john: [
+                "¡All you need is love! ✌️",
+                "¡Suban ese amplificador VOX!",
+                "Paulie, ¿listo para el coro? 🎸",
+                "¡Qué gran ritmo, Ringo!"
+            ],
+            paul: [
+                "¡Yeah, yeah, yeah! 🎶",
+                "¡Escuchen esa línea de bajo!",
+                "Johnny, esta melodía suena genial 💕",
+                "¡Un, dos, tres, cuatro!"
+            ],
+            george: [
+                "¡Escuchen este solo de guitarra! ✨",
+                "La música fluye en el estudio...",
+                "Un toque más de brillo vintage 🎸",
+                "¡Fantástico sonido, chicos!"
+            ],
+            ringo: [
+                "¡Paz y amor para todos! 🥁",
+                "¡Marcando el ritmo sin parar!",
+                "¡Ese platillo suena increíble!",
+                "¡Seguimos tocando toda la noche!"
+            ]
+        };
+
+        // ==========================================
+        // 2. ESTADO GLOBAL Y REFERENCIAS DOM
+        // ==========================================
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isMuted = false;
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let stepInterval = null;
+        let currentStep = 0;
+
+        // Web Audio API para música retro generativa
+        let audioCtx = null;
+        // Elemento HTML5 Audio principal (funciona en iOS/Android incluso en modo silencio)
+        const mainAudioEl = new Audio();
+        mainAudioEl.preload = 'auto';
+        mainAudioEl.playsInline = true;
+
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const playIcon = document.getElementById('play-icon');
+        const playText = document.getElementById('play-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const muteBtn = document.getElementById('mute-btn');
+        const muteIcon = document.getElementById('mute-icon');
+        const progressBar = document.getElementById('progress-bar');
+        const timeCurrentEl = document.getElementById('time-current');
+        const timeTotalEl = document.getElementById('time-total');
+        const songTitleEl = document.getElementById('current-song-title');
+        const songArtistEl = document.getElementById('current-song-artist');
+        const songVibeEl = document.getElementById('current-song-vibe');
+        const playerDisc = document.getElementById('player-disc');
+        const fxLayer = document.getElementById('fx-layer');
+        const overlayEl = document.getElementById('psychedelic-overlay');
+
+        // ==========================================
+        // 3. MOTOR DE AUDIO WAV NATIVO (100% COMPATIBLE MÓVIL)
+        // ==========================================
+        const generatedWavCache = {};
+
+        function buildSongWavUrl(song) {
+            if (generatedWavCache[song.id]) return generatedWavCache[song.id];
+
+            const sampleRate = 22050;
+            const loopSteps = 16; // 4 compases en bucle perfecto
+            const stepDuration = (60 / song.bpm) * 0.5;
+            const totalDuration = loopSteps * stepDuration;
+            const numSamples = Math.floor(sampleRate * totalDuration);
+            const samples = new Float32Array(numSamples);
+
+            for (let step = 0; step < loopSteps; step++) {
+                const startSample = Math.floor(step * stepDuration * sampleRate);
+                const endSample = Math.min(numSamples, Math.floor((step + 1) * stepDuration * sampleRate));
+                const chordIndex = Math.floor(step / 4) % song.chords.length;
+                const chord = song.chords[chordIndex];
+                const bassFreq = song.bassLine[step % song.bassLine.length];
+                const melFreq = chord[(step + chordIndex) % chord.length] * 2;
+
+                for (let i = startSample; i < endSample; i++) {
+                    const t = (i - startSample) / sampleRate;
+                    const env = Math.exp(-t * 5.5);
+
+                    // Bajo estilo Höfner
+                    let val = Math.sin(2 * Math.PI * bassFreq * t) * 0.42 * env;
+
+                    // Melodía principal estilo guitarra / voz
+                    val += Math.sin(2 * Math.PI * melFreq * t) * 0.25 * Math.exp(-t * 6.5);
+
+                    // Acordes rítmicos en tiempos pares
+                    if (step % 2 === 0) {
+                        for (let c = 0; c < chord.length; c++) {
+                            val += Math.sin(2 * Math.PI * chord[c] * t) * 0.12 * Math.exp(-t * 4.5);
+                        }
+                        // Bombo de Ringo
+                        const kickFreq = 135 * Math.exp(-t * 28) + 42;
+                        val += Math.sin(2 * Math.PI * kickFreq * t) * 0.48 * Math.exp(-t * 16);
+                    } else {
+                        // Caja / platillo de Ringo
+                        val += (Math.random() * 2 - 1) * 0.22 * Math.exp(-t * 22);
+                    }
+
+                    samples[i] = Math.max(-0.95, Math.min(0.95, val));
+                }
+            }
+
+            // Codificar PCM 16-bit a formato WAV estándar
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < numSamples; i++, offset += 2) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            }
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+            generatedWavCache[song.id] = url;
+            return url;
+        }
+
+        function playToneEffect(freq = 330) {
+            if (isMuted) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                [freq, freq * 1.25, freq * 1.5].forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.04);
+                    gain.gain.setValueAtTime(0.25, now + i * 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.04);
+                    osc.stop(now + i * 0.04 + 0.48);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. CONTROL DE REPRODUCCIÓN Y SINCRONÍA
+        // ==========================================
+        function formatTime(secs) {
+            const s = Math.floor(secs);
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+        }
+
+        function updateAnimationsForSong(song) {
+            // Calcular duración del pulso en segundos según el BPM
+            const beatDuration = (60 / song.bpm).toFixed(2) + 's';
+            document.documentElement.style.setProperty('--beat-dur', beatDuration);
+
+            // Cambiar ambiente psicodélico de fondo
+            overlayEl.style.background = song.bgOverlay;
+
+            // Actualizar estilo de movimiento de los integrantes
+            const beatles = ['beatle-john', 'beatle-paul', 'beatle-george', 'beatle-ringo'];
+            beatles.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                el.classList.remove('anim-rock', 'anim-groovy', 'anim-ballad', 'anim-idle');
+                if (!isPlaying) {
+                    el.classList.add('anim-idle');
+                } else {
+                    // Alternar ligeramente entre miembros para que se vea orgánico
+                    if (song.animClass === 'anim-rock' && (idx === 0 || idx === 2)) {
+                        el.classList.add('anim-groovy');
+                    } else {
+                        el.classList.add(song.animClass);
+                    }
+                }
+            });
+
+            // Girar disco del reproductor y vinilos de pared
+            if (isPlaying) {
+                playerDisc.classList.add('spinning-vinyl');
+                document.getElementById('amp-led').setAttribute('fill', '#52FF78');
+            } else {
+                playerDisc.classList.remove('spinning-vinyl');
+                document.getElementById('amp-led').setAttribute('fill', '#FF5E5E');
+            }
+        }
+
+        function loadSong(index, autoPlay = false) {
+            currentIndex = (index + songs.length) % songs.length;
+            const song = songs[currentIndex];
+
+            // Detener reproducción anterior
+            stopTimers();
+            mainAudioEl.pause();
+            mainAudioEl.currentTime = 0;
+            elapsedSeconds = 0;
+            currentStep = 0;
+
+            // Preparar pista WAV o archivo personalizado
+            if (song.type === 'custom') {
+                mainAudioEl.src = song.url;
+                mainAudioEl.loop = false;
+            } else {
+                mainAudioEl.src = buildSongWavUrl(song);
+                mainAudioEl.loop = true;
+            }
+
+            // Actualizar interfaz
+            songTitleEl.textContent = song.title;
+            songArtistEl.textContent = song.artist;
+            songVibeEl.textContent = song.vibe;
+            progressBar.value = 0;
+            timeCurrentEl.textContent = '0:00';
+            timeTotalEl.textContent = formatTime(song.duration);
+
+            renderPlaylist();
+            updateAnimationsForSong(song);
+
+            if (autoPlay) {
+                startPlayback();
+            } else {
+                isPlaying = false;
+                updatePlayButtonUI();
+            }
+        }
+
+        function startPlayback() {
+            const song = songs[currentIndex];
+            isPlaying = true;
+            updatePlayButtonUI();
+            updateAnimationsForSong(song);
+
+            if (!mainAudioEl.src) {
+                mainAudioEl.src = song.type === 'custom' ? song.url : buildSongWavUrl(song);
+                mainAudioEl.loop = song.type !== 'custom';
+            }
+            mainAudioEl.muted = isMuted;
+            mainAudioEl.volume = 1.0;
+            mainAudioEl.play().catch(err => console.warn('Reproducción pendiente de toque:', err));
+
+            timerInterval = setInterval(() => {
+                if (song.type === 'custom' && !isNaN(mainAudioEl.duration)) {
+                    elapsedSeconds = mainAudioEl.currentTime;
+                    song.duration = mainAudioEl.duration;
+                    timeTotalEl.textContent = formatTime(song.duration);
+                } else {
+                    elapsedSeconds += 0.5;
+                }
+
+                if (Math.floor(elapsedSeconds * 2) % 2 === 0) {
+                    spawnMusicNote();
+                }
+
+                if (elapsedSeconds >= song.duration) {
+                    loadSong(currentIndex + 1, true);
+                    return;
+                }
+
+                const pct = Math.min(100, (elapsedSeconds / song.duration) * 100);
+                progressBar.value = pct;
+                timeCurrentEl.textContent = formatTime(elapsedSeconds);
+            }, 500);
+        }
+
+        function pausePlayback() {
+            isPlaying = false;
+            stopTimers();
+            mainAudioEl.pause();
+            updatePlayButtonUI();
+            updateAnimationsForSong(songs[currentIndex]);
+        }
+
+        function stopTimers() {
+            clearInterval(timerInterval);
+            clearInterval(stepInterval);
+            timerInterval = null;
+            stepInterval = null;
+        }
+
+        function updatePlayButtonUI() {
+            if (isPlaying) {
+                playIcon.textContent = '⏸';
+                playText.textContent = 'Pausar';
+                playPauseBtn.classList.remove('bg-[#A8D5BA]');
+                playPauseBtn.classList.add('bg-[#F3C677]');
+            } else {
+                playIcon.textContent = '▶';
+                playText.textContent = 'Tocar';
+                playPauseBtn.classList.remove('bg-[#F3C677]');
+                playPauseBtn.classList.add('bg-[#A8D5BA]');
+            }
+        }
+
+        // ==========================================
+        // 5. EFECTOS VISUALES E INTERACCIONES
+        // ==========================================
+        function showSpeechBubble(targetEl, text) {
+            const rect = targetEl.getBoundingClientRect();
+            const roomRect = document.getElementById('music-room').getBoundingClientRect();
+
+            const bubble = document.createElement('div');
+            bubble.className = 'speech-bubble';
+            bubble.textContent = text;
+
+            const x = rect.left - roomRect.left + rect.width / 2;
+            const y = Math.max(55, rect.top - roomRect.top + 12);
+
+            bubble.style.left = `${x}px`;
+            bubble.style.top = `${y}px`;
+
+            fxLayer.appendChild(bubble);
+
+            setTimeout(() => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'translate(-50%, -120%)';
+                setTimeout(() => bubble.remove(), 260);
+            }, 2200);
+        }
+
+        function spawnMusicNote(customX, customY) {
+            const notes = ['🎵', '🎶', '♪', '♫', '✨'];
+            const note = document.createElement('div');
+            note.className = 'floating-note';
+            note.textContent = notes[Math.floor(Math.random() * notes.length)];
+
+            const roomRect = document.getElementById('music-room').getBoundingClientRect();
+            const x = customX !== undefined ? customX : (roomRect.width * (0.22 + Math.random() * 0.56));
+            const y = customY !== undefined ? customY : (roomRect.height * (0.38 + Math.random() * 0.18));
+
+            note.style.left = `${x}px`;
+            note.style.top = `${y}px`;
+            fxLayer.appendChild(note);
+
+            setTimeout(() => note.remove(), 2200);
+        }
+
+        function triggerElementPop(el) {
+            el.classList.remove('react-pop');
+            void el.offsetWidth; // forzar reflow
+            el.classList.add('react-pop');
+        }
+
+        function playGuitarStrumSound(baseFreq = 330) {
+            playToneEffect(baseFreq);
+        }
+
+        // Eventos en los 4 integrantes
+        document.querySelectorAll('.beatle-group').forEach(group => {
+            group.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const member = group.dataset.member;
+                const phrases = memberPhrases[member];
+                const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+
+                triggerElementPop(group);
+                showSpeechBubble(group, randomPhrase);
+
+                const freqs = { john: 329.63, paul: 196.00, george: 392.00, ringo: 261.63 };
+                playGuitarStrumSound(freqs[member] || 330);
+
+                const rect = group.getBoundingClientRect();
+                spawnMusicNote(rect.left + rect.width / 2, rect.top + 20);
+            });
+        });
+
+        // Eventos en instrumentos individuales
+        ['inst-john', 'inst-paul', 'inst-george', 'prop-drums', 'prop-stand-guitar'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerElementPop(el);
+                playGuitarStrumSound(id === 'inst-paul' ? 146.83 : 440);
+                const rect = el.getBoundingClientRect();
+                spawnMusicNote(rect.left + rect.width / 2, rect.top);
+            });
+        });
+
+        // Eventos en discos de vinilo de la pared
+        const modal = document.getElementById('info-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalSubtitle = document.getElementById('modal-subtitle');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalPlayBtn = document.getElementById('modal-play-btn');
+        let selectedVinylSongIdx = 0;
+
+        document.querySelectorAll('.vinyl-disc').forEach(disc => {
+            disc.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(disc.dataset.vinyl, 10);
+                const info = vinylRecords[idx];
+                selectedVinylSongIdx = info.songIndex;
+
+                modalTitle.textContent = info.title;
+                modalSubtitle.textContent = info.subtitle;
+                modalDesc.textContent = info.desc;
+                modal.classList.remove('hidden');
+                playGuitarStrumSound(523.25);
+            });
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+        });
+        modalPlayBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            loadSong(selectedVinylSongIdx, true);
+        });
+
+        // Eventos en props decorativos (Ventana, Cuadro, Amplificador, Parlante)
+        document.querySelectorAll('[data-info]').forEach(prop => {
+            prop.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerElementPop(prop);
+                showSpeechBubble(prop, prop.dataset.info);
+            });
+        });
+
+        document.getElementById('prop-amp').addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerElementPop(e.currentTarget);
+            showSpeechBubble(e.currentTarget, '🔊 Amplificador VOX AC30 al máximo');
+            playGuitarStrumSound(220);
+        });
+
+        document.getElementById('prop-speaker').addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerElementPop(e.currentTarget);
+            showSpeechBubble(e.currentTarget, '🎶 Sonido estéreo de alta fidelidad');
+            playGuitarStrumSound(293.66);
+        });
+
+        // ==========================================
+        // 6. LISTA DE CANCIONES Y ARCHIVOS PROPIOS
+        // ==========================================
+        const playlistDrawer = document.getElementById('playlist-drawer');
+        const songListContainer = document.getElementById('song-list-container');
+
+        function renderPlaylist() {
+            songListContainer.innerHTML = '';
+            songs.forEach((song, idx) => {
+                const isCurrent = idx === currentIndex;
+                const item = document.createElement('button');
+                item.className = `w-full text-left p-3 rounded-2xl border-2 border-[#4A3222] flex items-center justify-between transition ${
+                    isCurrent ? 'bg-[#A8D5BA] shadow-sm' : 'bg-[#FFFDF7] hover:bg-[#F6EEDB]'
+                }`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-lg">${isCurrent && isPlaying ? '🔊' : (song.type === 'custom' ? '🎧' : '💿')}</span>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-[#4A3222] truncate">${song.title}</p>
+                            <p class="text-xs text-[#7B5237] truncate">${song.artist}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFFDF7] border border-[#4A3222] text-[#4A3222] shrink-0 ml-2">
+                        ${formatTime(song.duration)}
+                    </span>
+                `;
+                item.addEventListener('click', () => {
+                    playlistDrawer.classList.add('hidden');
+                    loadSong(idx, true);
+                });
+                songListContainer.appendChild(item);
+            });
+        }
+
+        document.getElementById('toggle-playlist-btn').addEventListener('click', () => {
+            renderPlaylist();
+            playlistDrawer.classList.remove('hidden');
+        });
+        document.getElementById('close-playlist-btn').addEventListener('click', () => {
+            playlistDrawer.classList.add('hidden');
+        });
+        playlistDrawer.addEventListener('click', (e) => {
+            if (e.target === playlistDrawer) playlistDrawer.classList.add('hidden');
+        });
+
+        // Incorporar canciones propias del usuario
+        document.getElementById('custom-audio-input').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            const startIdx = songs.length;
+            files.forEach(file => {
+                const url = URL.createObjectURL(file);
+                const cleanName = file.name.replace(/\.[^/.]+$/, '');
+                songs.push({
+                    id: 'custom-' + Date.now() + Math.random(),
+                    title: cleanName,
+                    artist: 'Pista Personalizada • Estudio',
+                    bpm: 115,
+                    duration: 180,
+                    vibe: 'Personalizada',
+                    animClass: 'anim-rock',
+                    bgOverlay: 'radial-gradient(circle at 50% 40%, rgba(255, 224, 150, 0.25), rgba(168, 213, 186, 0.2) 65%, rgba(74, 50, 34, 0.25))',
+                    type: 'custom',
+                    url: url
+                });
+            });
+
+            playlistDrawer.classList.add('hidden');
+            loadSong(startIdx, true);
+            showSpeechBubble(document.getElementById('beatle-paul'), '¡Nueva pista cargada en el estudio! 🎶');
+        });
+
+        // ==========================================
+        // 7. CONTROLES DEL REPRODUCTOR INFERIOR
+        // ==========================================
+        playPauseBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                pausePlayback();
+            } else {
+                startPlayback();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            loadSong(currentIndex - 1, true);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            loadSong(currentIndex + 1, true);
+        });
+
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            mainAudioEl.muted = isMuted;
+            muteIcon.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        progressBar.addEventListener('input', (e) => {
+            const song = songs[currentIndex];
+            const pct = parseFloat(e.target.value);
+            elapsedSeconds = (pct / 100) * song.duration;
+            timeCurrentEl.textContent = formatTime(elapsedSeconds);
+            if (song.type === 'custom') {
+                mainAudioEl.currentTime = elapsedSeconds;
+            }
+        });
+
+        // Botón ¡Yeah! para hacer saltar y celebrar a toda la banda
+        document.getElementById('cheer-btn').addEventListener('click', () => {
+            const ids = ['beatle-john', 'beatle-paul', 'beatle-george', 'beatle-ringo'];
+            ids.forEach((id, i) => {
+                setTimeout(() => {
+                    const el = document.getElementById(id);
+                    triggerElementPop(el);
+                    const rect = el.getBoundingClientRect();
+                    spawnMusicNote(rect.left + rect.width / 2, rect.top + 10);
+                }, i * 90);
+            });
+            showSpeechBubble(document.getElementById('beatle-paul'), '¡Yeah, yeah, yeah! 💕');
+            showSpeechBubble(document.getElementById('beatle-john'), '¡Gracias por escuchar! 🎸');
+            playGuitarStrumSound(392.00);
+        });
+
+        // Inicializar primera canción al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSong(0, false);
+        });
+    </script>
+</body>
+</html>
